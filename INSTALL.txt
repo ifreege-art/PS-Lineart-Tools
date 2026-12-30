@@ -8,7 +8,7 @@ PS Lineart Toolsは、Photoshop用UXPプラグインと、Windows用Helperで構
 必要なもの
 ----------
 - Windows 11 (64bit)
-- Photoshop 2023 (24.7.x)
+- Photoshop
 - 筆圧対応のペンタブレット
 - Adobe「UXP Developer Tool」（Creative Cloud デスクトップアプリから入手します）
   Developer Mode を有効にするとき、Windowsの管理者権限が必要です。
