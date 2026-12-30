@@ -7,9 +7,6 @@ Photoshopで線画を描くための、UXPパネルとWindows用Helperです。�
 導入手順 : INSTALL.txt を読んでください（UXPプラグインとHelperの両方が必要です）
 ダウンロード : このページの「Code」→「Download ZIP」
 
-※ 現在の版(0.18.1)は、作者の実機での動作確認がまだ終わっていません。
-   使う前に KNOWN_ISSUES.txt を読み、大事な作品のファイルでは使わないでください。
-
 
 主な機能
 --------
