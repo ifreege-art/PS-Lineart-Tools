@@ -3,7 +3,7 @@
 
 Photoshopで線画を描くための、UXPパネルとWindows用Helperです。ベータ版です。
 
-対応環境 : Windows 11 (64bit) / Photoshop 2023 (24.7.x) / 筆圧対応のペンタブレット
+動作確認済み環境 : Windows 11 (64bit) / Photoshop 2023 (24.7.x) / 筆圧対応のペンタブレット
 導入手順 : INSTALL.txt を読んでください（UXPプラグインとHelperの両方が必要です）
 ダウンロード : このページの「Code」→「Download ZIP」
 
