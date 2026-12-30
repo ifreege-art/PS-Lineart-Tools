@@ -1,0 +1,6 @@
+﻿製品名          : PS Lineart Tools Beta
+バージョン      : 0.18.1
+UXPプラグイン   : 0.18.1
+Helper          : 0.18.1
+対象Photoshop   : Photoshop 2023 (24.7.x)
+最終更新日      : 2026-12-30

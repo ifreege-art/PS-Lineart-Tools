@@ -1,0 +1,95 @@
+﻿インストール手順
+================
+
+PS Lineart Toolsは、Photoshop用UXPプラグインと、Windows用Helperで構成されています。
+現在のベータ版では、両方を個別にインストールする必要があります。
+
+
+必要なもの
+----------
+- Windows 11 (64bit)
+- Photoshop 2023 (24.7.x)
+- 筆圧対応のペンタブレット
+- Adobe「UXP Developer Tool」（Creative Cloud デスクトップアプリから入手します）
+  Developer Mode を有効にするとき、Windowsの管理者権限が必要です。
+  https://developer.adobe.com/photoshop/uxp/2022/guides/devtool/
+
+
+1. ZIPを展開する
+----------------
+ダウンロードしたZIPを右クリックして「すべて展開」します。
+ZIPの中のファイルを直接ダブルクリックしないでください。
+
+
+2. Helperをインストールする
+---------------------------
+Helper\Installer\Install_Helper.bat をダブルクリックします。
+Windowsが警告を出すことがあります（このHelperには電子署名がありません）。
+入手元がこのページであることを確認してから実行してください。
+
+このBATがすること（管理者権限は使いません）:
+- 古いHelperが動いていれば終了する
+- Helper本体を %LOCALAPPDATA%\PSLineartTools\bin にコピーする
+- UXPプラグインのファイルを %LOCALAPPDATA%\PSLineartTools\uxp-plugin にコピーする
+  （コピーするだけです。Photoshopへの読み込みは手順4で行います）
+- Windowsへのログイン時にHelperが自動起動するように登録する（現在のユーザーのみ）
+- Helperを起動し、接続口 127.0.0.1:47321 が開いたことを確認する
+
+完了の確認:
+「Helper のインストールと起動が完了しました。」と表示され、
+タスクトレイ（画面右下。隠れている場合は「^」の中）にHelperのアイコンが出れば成功です。
+
+
+3. Photoshopを起動する
+----------------------
+
+
+4. UXP Developer Toolでプラグインを読み込む
+-------------------------------------------
+a. UXP Developer Tool を起動します。初回は Developer Mode の有効化を求められるので、有効にします。
+b. 「Add Plugin」を押し、次のファイルを選びます。
+     %LOCALAPPDATA%\PSLineartTools\uxp-plugin\manifest.json
+   （ファイル選択画面の上の欄にこの文字列を貼り付けると開けます）
+c. 追加された「PS Lineart Tools Beta」の右の「•••」から「Load」を選びます。
+
+Photoshopを起動し直した後にパネルがない場合は、UXP Developer Toolで「Load」をもう一度実行してください。
+配布用パッケージ(.ccx)は、現在は提供していません。
+
+
+5. Photoshopでパネルを開く
+--------------------------
+Photoshopの「プラグイン」メニューから「PS Lineart Beta」を開きます。
+
+
+6. Helperとの接続を確認する
+---------------------------
+初回だけ、接続コードの登録が必要です。
+a. タスクトレイのHelperアイコンを右クリック →「接続コードをコピー」
+b. パネルの「接続コード」の欄に貼り付けて「接続」
+下部の「サポート」タブで「● 接続中」と出れば接続できています。
+
+
+7. 入力位置合わせ（必要な場合だけ）
+----------------------------------
+通常は自動で合います。「座標の校正が必要」と出た場合や、線の位置がずれる場合は、
+「サポート」タブの「ペン入力位置を合わせる」の手順に従ってください。
+
+
+8. 描画を始める
+---------------
+Photoshopで画像(RGB・8bit)を開き、描画先のレイヤーを選んで、ブラシツール(B)にします。
+パネルの「入力ON」を押すと描けます。使い方は USER_GUIDE.txt を見てください。
+
+
+更新するとき
+------------
+新しいZIPを展開して Install_Helper.bat を実行し、UXP Developer Tool で「Reload」します。
+設定、接続コード、取り込んだブラシは引き継がれます。
+
+
+アンインストール
+----------------
+1. Helper\Installer\Uninstall_Helper.bat を実行します。
+2. UXP Developer Tool で「Remove」します。
+設定・接続コード・ログ(%APPDATA%\PSLineartTools)は、画面の指示で DELETE と入力した場合だけ削除します。
+取り込んだブラシはPhotoshop側のプラグイン用データに保存されるため、BATでは削除しません。

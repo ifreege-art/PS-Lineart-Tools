@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# local / temporary
+node_modules/
+*.log
+*.tmp
+.env
+settings.local.json
+plt_diag_*.txt
+plt_pixel_compare*.zip
+diagnostics/
+*.o
+*.res
+*_Development_Archive*

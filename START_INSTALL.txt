@@ -1,0 +1,9 @@
+﻿最初に読んでください
+====================
+
+導入するものは2つです。順番は Helper が先です。
+
+1. Helper        Helper\Installer\Install_Helper.bat を実行
+2. UXPプラグイン  UXP Developer Tool で読み込む
+
+詳しい手順は INSTALL.txt にあります。

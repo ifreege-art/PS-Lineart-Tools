@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    body { color: #ddd; background: #535353; }
+    #app { display: flex; flex-direction: column; height: 100%; }
+    #head { flex: 0 0 auto; padding: 4px 8px 0 8px; border-bottom: 1px solid #333; box-sizing: border-box; }
+    #head .power { margin: 4px 0; }
+    .lay-w #head { display: flex; flex-direction: row; align-items: center; } .lay-w #headInfo { flex: 1 1 0; min-width: 0; } .lay-w #head .power { width: 220px; flex: 0 0 auto; margin-left: 8px; }
+    .lay-w #head h1, .short-h #head h1, .short-h #uiDetail, .lay-w #uiDetail { display: none; }
+    #head .status { padding-top: 2px; padding-bottom: 2px; }
+    .short-h #nav > .btn { height: 26px; flex-direction: row; } .short-h #nav .nav-ic { margin-right: 4px; }
+    .bcard { display: flex; flex-direction: row; align-items: center; border: 1px solid #666; border-radius: 3px; background: #454545; margin-bottom: 3px; padding: 3px; width: 100%; }
+    .bcard.sel { border: 2px solid #fff; background: #5e5e5e; padding: 2px; }
+    .bcard > .th { width: 44px; height: 44px; flex: 0 0 auto; background: #fff; margin-right: 6px; }
+    .bcard > .tx { flex: 1 1 0; min-width: 0; } .bcard > .tx > .nm { font-weight: bold; } .bcard > .tx > .cp { color: #c4c4c4; font-size: 10px; }
+    .bcard > .del { flex: 0 0 auto; margin-left: 4px; }
+    #biList { display: flex; flex-direction: row; flex-wrap: wrap; max-height: 230px; overflow-y: auto; margin: 4px 0; }
+    .lay-w.two-up #biList > .bcard { width: 49%; margin-right: 1%; }
+    .orow { display: flex; flex-direction: row; align-items: center; border-bottom: 1px solid #5e5e5e; padding: 1px 0; }
+    .orow > input, .orow > .fix { width: 30px; flex: 0 0 auto; } .orow > .fix { color: #999; font-size: 9px; } .orow > .nm { flex: 1 1 0; min-width: 0; } .orow > .btn { flex: 0 0 auto; width: 30px; margin-left: 3px; padding: 0; }
+    .crow { margin: 2px 0; } .lbl2 { width: 110px; flex: 0 0 auto; }
+    #scroller { flex: 1 1 0; box-sizing: border-box; padding: 6px 8px 16px 8px; overflow-y: auto; overflow-x: hidden; }
+    div { box-sizing: border-box; }
+    h1 { margin: 0 0 6px; }
+    .row { margin: 4px 0; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .row > * { margin-right: 6px; margin-bottom: 3px; }
+    .status { font-weight: bold; border: 1px solid #6a6a6a; border-radius: 3px; background: #474747; }
+    .status.ok { color: #9be09b; } .status.active { color: #fff; } .status.warn { color: #ffbe33; border-color: #ffbe33; } .status.error { color: #ff8a8a; border-color: #ff8a8a; }
+    .detail { margin: 3px 0; color: #c4c4c4; } .notice { margin: 2px 0; color: #ffb000; white-space: pre-wrap; }
+    .note { color: #bbb; margin: 2px 0; }
+    .grp { margin-top: 10px; margin-bottom: 4px; font-weight: bold; border-bottom: 1px solid #6a6a6a; }
+    .warn { color: #ffb000; margin: 6px 0; }
+    .lines div { margin: 1px 0; color: #c4c4c4; }
+    .btn { display: flex; flex-direction: row; align-items: center; justify-content: center; border: 1px solid #777; background: #454545; color: #eee; border-radius: 3px; white-space: nowrap; }
+    .btn.sel { font-weight: bold; }
+    .btn.off { color: #888; border-color: #5e5e5e; background: #505050; }
+    .btn.off.sel { background: #626262; color: #bbb; }
+    .seg { display: flex; flex-direction: row; flex: 1 1 0; min-width: 0; }
+    .seg > .btn { flex: 1 1 0; min-width: 0; border-radius: 0; margin-right: -1px; overflow: hidden; }
+    .seg > .btn { padding-left: 2px; padding-right: 2px; }
+    .link { display: flex; color: #8fc4ff; padding: 4px 0; }
+    .power { display: flex; flex-direction: row; margin: 6px 0; }
+    .power > .btn { flex: 1 1 0; border-radius: 0; margin-right: -1px; }
+    .cols { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    .item { width: 100%; padding-right: 10px; }
+    .ctl { display: flex; flex-direction: row; align-items: center; }
+    .lbl { white-space: nowrap; flex-grow: 0; flex-shrink: 0; }
+    .why { display: none; color: #999; }
+    .short { display: none; }
+    /* ON/OFFスイッチ: 色に加えてアイコン(✓/■)と文字で示す。無効表示(.off)より後に置いて選択側を常に区別する */
+    .btn.tg { background: #363636; border: 2px solid #4a4a4a; color: #bbb; font-weight: normal; }
+    .btn.tg.off { background: #363636; border-color: #4a4a4a; color: #7c7c7c; }
+    .btn.tg.tg-on, .btn.tg.tg-off { font-weight: bold; }   /* 選択側の色はテーマ色から widgets.js が設定 */
+    .pathmode #itPressure, .pathmode #itMin, .pathmode #itSmooth, .pathmode #itCurve, .pathmode #itFollow, .pathmode #itPressSmooth { display: none !important; }
+    .banner { border: 2px solid #ffb000; border-radius: 3px; padding: 4px 6px; margin: 2px 0 4px; font-weight: bold; }
+    .pathrow { display: flex; padding: 3px 4px; border-bottom: 1px solid #5e5e5e; }
+    .pathrow.cur { background: #626262; font-weight: bold; }
+    .pathrow { align-items: center; }
+    .pathrow > .chk { flex: 0 0 auto; width: 18px; height: 18px; margin-right: 6px; border: 1px solid #999; border-radius: 3px; text-align: center; line-height: 16px; }
+    .pathrow > .nm { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .pathrow > .st { flex: 0 0 auto; margin-left: 4px; color: #bbb; font-weight: normal; white-space: nowrap; }
+    .pathrow > .st.done { color: #9be09b; }
+    #pathList { max-height: 190px; overflow-y: auto; }
+    /* スライダー＋数値 */
+    .slw { display: flex; flex-direction: row; flex: 1 1 0; min-width: 0; max-width: 260px; margin-right: 4px; }
+    .slw > sp-slider, .slw > input[type=range] { flex: 1 1 0; width: 100%; min-width: 0; }
+    input.val { flex-grow: 0; flex-shrink: 0; min-width: 0; box-sizing: border-box; text-align: center; padding: 2px 2px; margin-top: 0; margin-bottom: 0; overflow: visible; }
+    .unit { flex-grow: 0; flex-shrink: 0; margin-left: 3px; color: #bbb; }
+    input.hex { width: 72px; min-width: 0; }
+    .sw { border: 2px solid #888; border-radius: 3px; margin: 0 6px 4px 0; flex: 0 0 auto; }
+    .sw.sel { border-color: #fff; }
+    .swrow { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+    /* アンチエイリアス見本: カードは割合幅、見本はカード内寸に合わせてJSが描き直す */
+    .aa { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 2px; }
+    .card { width: 25%; padding: 0 2px 4px 2px; overflow: hidden; }
+    .card > div { display: flex; flex-direction: column; align-items: center; padding: 3px 0; border: 2px solid #6a6a6a; border-radius: 4px; background: #454545; overflow: hidden; white-space: nowrap; }
+    .card > div.sel { font-weight: bold; }
+    .smp { display: flex; flex-direction: column; overflow: hidden; }
+    .pxrow { display: flex; flex-direction: row; flex: 0 0 auto; }
+    .w-aa2 .card { width: 50%; }
+    .aadesc { white-space: normal; text-align: center; font-size: 9px; color: #c4c4c4; }
+    /* 下部ナビゲーション */
+    #nav { display: flex; flex-direction: row; flex: 0 0 auto; border-top: 1px solid #333; background: #474747; }
+    #nav > .btn { flex: 1 1 0; min-width: 0; flex-direction: column; height: 40px; padding: 0; border: 0; border-radius: 0; background: #474747; overflow: hidden; }
+    .w-xs .ctl.num { flex-wrap: wrap; } .w-xs .ctl.num > .lbl { width: 100%; }
+    .w-xs .long { display: none; } .w-xs .short { display: inline; } .w-xs .item { padding-right: 0; }
+    .cols > .col { width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; }
+    #colRight { display: none; }
+    .lay-w .cols { flex-wrap: nowrap; } .lay-w .cols > .col { width: 50%; flex: 1 1 0; min-width: 0; } .lay-w #colRight { display: flex; }
+    /* 中間幅: 主要項目は全幅、その他は2列（ラベルを上に置いてスライダーの長さを確保） */
+    .item.half { width: 50%; }
+    .item.half .ctl { flex-wrap: wrap; } .item.half .lbl { width: 100%; flex-basis: 100%; } .item.half .long { display: none; } .item.half .short { display: inline; }
+    .item.half .seg { flex: 1 0 100%; }
+    input.num { width: 44px; }
+    #log { white-space: pre-wrap; font-family: monospace; font-size: 11px; max-height: 260px; overflow: auto; border: 1px solid #666; padding: 4px; }
+    /* UIサイズ（CSS変数を使わず段階ごとのクラスで指定） */
+    .z80 { font-size: 11px; } .z80 input, .z80 label { font-size: 11px; } .z80 h1 { font-size: 12px; }
+    .z80 .status { font-size: 11.2px; padding: 4px 6.4px; } .z80 .detail, .z80 .note { font-size: 10px; } .z80 .why { font-size: 10px; }
+    .z80 .btn { height: 20.8px; padding: 0 6.4px; } .z80 .power > .btn { height: 25.6px; } .z80 .item { padding-top: 2.4px; padding-bottom: 2.4px; }
+    .z80 .lbl { width: 66px; flex-basis: 66px; } .z80 input.val { width: 46px; flex-basis: 46px; height: 25px; min-height: 25px; line-height: 19px; font-size: 12px; } .z80 .unit { width: 14.4px; flex-basis: 14.4px; }
+    .z80 .aa { max-width: 304px; } .z80 .sw { width: 17.6px; height: 17.6px; } .z80 .power, .z80 .seg { max-width: 272px; } .z80 .nav-ic { font-size: 12px; } .z80 .nav-tx { font-size: 10px; }
+    .z90 { font-size: 11px; } .z90 input, .z90 label { font-size: 11px; } .z90 h1 { font-size: 12px; }
+    .z90 .status { font-size: 12.6px; padding: 4.5px 7.2px; } .z90 .detail, .z90 .note { font-size: 10.5px; } .z90 .why { font-size: 10px; }
+    .z90 .btn { height: 23.4px; padding: 0 7.2px; } .z90 .power > .btn { height: 28.8px; } .z90 .item { padding-top: 2.7px; padding-bottom: 2.7px; }
+    .z90 .lbl { width: 66px; flex-basis: 66px; } .z90 input.val { width: 46px; flex-basis: 46px; height: 25px; min-height: 25px; line-height: 19px; font-size: 12px; } .z90 .unit { width: 16.2px; flex-basis: 16.2px; }
+    .z90 .aa { max-width: 342px; } .z90 .sw { width: 19.8px; height: 19.8px; } .z90 .power, .z90 .seg { max-width: 306px; } .z90 .nav-ic { font-size: 13.5px; } .z90 .nav-tx { font-size: 10px; }
+    .z100 { font-size: 12px; } .z100 input, .z100 label { font-size: 12px; } .z100 h1 { font-size: 13px; }
+    .z100 .status { font-size: 14px; padding: 5px 8px; } .z100 .detail, .z100 .note { font-size: 11px; } .z100 .why { font-size: 10px; }
+    .z100 .btn { height: 26px; padding: 0 8px; } .z100 .power > .btn { height: 32px; } .z100 .item { padding-top: 3px; padding-bottom: 3px; }
+    .z100 .lbl { width: 72px; flex-basis: 72px; } .z100 input.val { width: 46px; flex-basis: 46px; height: 25px; min-height: 25px; line-height: 19px; font-size: 12px; } .z100 .unit { width: 18px; flex-basis: 18px; }
+    .z100 .aa { max-width: 380px; } .z100 .sw { width: 22px; height: 22px; } .z100 .power, .z100 .seg { max-width: 340px; } .z100 .nav-ic { font-size: 15px; } .z100 .nav-tx { font-size: 10px; }
+    .z110 { font-size: 13.2px; } .z110 input, .z110 label { font-size: 13.2px; } .z110 h1 { font-size: 14.3px; }
+    .z110 .status { font-size: 15.4px; padding: 5.5px 8.8px; } .z110 .detail, .z110 .note { font-size: 12.1px; } .z110 .why { font-size: 11px; }
+    .z110 .btn { height: 28.6px; padding: 0 8.8px; } .z110 .power > .btn { height: 35.2px; } .z110 .item { padding-top: 3.3px; padding-bottom: 3.3px; }
+    .z110 .lbl { width: 79.2px; flex-basis: 79.2px; } .z110 input.val { width: 50px; flex-basis: 50px; height: 27px; min-height: 27px; line-height: 21px; font-size: 13px; } .z110 .unit { width: 19.8px; flex-basis: 19.8px; }
+    .z110 .aa { max-width: 418px; } .z110 .sw { width: 24.2px; height: 24.2px; } .z110 .power, .z110 .seg { max-width: 374px; } .z110 .nav-ic { font-size: 16.5px; } .z110 .nav-tx { font-size: 11px; }
+    .z120 { font-size: 14.4px; } .z120 input, .z120 label { font-size: 14.4px; } .z120 h1 { font-size: 15.6px; }
+    .z120 .status { font-size: 16.8px; padding: 6px 9.6px; } .z120 .detail, .z120 .note { font-size: 13.2px; } .z120 .why { font-size: 12px; }
+    .z120 .btn { height: 31.2px; padding: 0 9.6px; } .z120 .power > .btn { height: 38.4px; } .z120 .item { padding-top: 3.6px; padding-bottom: 3.6px; }
+    .z120 .lbl { width: 86.4px; flex-basis: 86.4px; } .z120 input.val { width: 54px; flex-basis: 54px; height: 29px; min-height: 29px; line-height: 23px; font-size: 14px; } .z120 .unit { width: 21.6px; flex-basis: 21.6px; }
+    .z120 .aa { max-width: 456px; } .z120 .sw { width: 26.4px; height: 26.4px; } .z120 .power, .z120 .seg { max-width: 408px; } .z120 .nav-ic { font-size: 18px; } .z120 .nav-tx { font-size: 12px; }
+    /* 狭い幅（UIサイズの指定より後に置いて優先させる） */
+    .w-xs .lbl { width: 48px; flex-basis: 48px; } .w-xs .ctl.num > .lbl { width: 100%; flex-basis: 100%; }
+    .w-xxs .seg > .btn { padding-left: 0; padding-right: 0; font-size: 10px; } .w-xxs .lbl { width: 40px; flex-basis: 40px; font-size: 11px; } .w-xxs .row > .btn { font-size: 11px; padding-left: 3px; padding-right: 3px; }
+    .compact .item { padding-top: 0; padding-bottom: 0; } .compact .power { margin: 2px 0; } .compact .detail { display: none; }
+  </style>
+</head>
+<body>
+<div id="app" class="z100">
+<div id="head">
+  <div id="headInfo"><h1>PS Lineart Tools <small>Beta v0.18.1</small></h1>
+    <div id="uiStatus" class="status">Helperに接続していません</div>
+    <div id="uiDetail" class="detail"></div>
+    <div id="uiNotice" class="notice"></div></div>
+  <div class="power"><div id="btnStart" class="btn tg">入力ON</div><div id="btnStop" class="btn tg">入力OFF</div></div>
+</div>
+<div id="scroller">
+  <div id="pairBox" style="display:none;">
+    <div class="grp">初回ペアリング（最初の1回だけ）</div>
+    <div class="note">タスクトレイの Helper アイコンを右クリック →「接続コードをコピー」→ 貼り付けて「接続」。</div>
+    <div class="ctl"><input id="token" type="text" placeholder="接続コード" style="flex:1 1 40px;min-width:0;"><div id="btnConnect" class="btn">接続</div></div>
+  </div>
+  <div id="calibRow" class="row" style="display:none;"><div id="btnCalib" class="btn">校正する</div><div id="btnAccept" class="btn">校正を確定</div><div id="btnCancel" class="btn">校正を中止</div></div>
+
+  <div id="pageDraw">
+  <div class="ctl" style="margin-bottom:4px;"><div class="seg"><div id="btnModeFree" class="btn">フリーハンド</div><div id="btnModePath" class="btn">パス</div></div></div>
+  <div id="pathTop" style="display:none;">
+    <div id="pvBox" style="display:none;"><img id="pvImg" style="display:block;max-width:100%;border:1px solid #777;" title="タップで全体/拡大"><div id="pvNote" class="note"></div></div>
+    <div class="row"><div id="btnLineCommit" class="btn">線画として確定</div><div id="undoRow" style="display:none;"><div id="btnPathUndo" class="btn" title="元に戻す">↶</div><div id="btnPathRedo" class="btn" title="やり直す" style="margin-left:4px;">↷</div></div></div>
+    <div id="outInfo" class="note"></div>
+    <div id="pathBanner" class="note" style="font-weight:bold;"></div>
+    <div id="pathWarn" class="warn"></div>
+  </div>
+  <div id="brushArea">
+  <div id="pathBrushNote" class="note" style="display:none;">線の設定（サイズ・入り抜き・AA・色）。パスでは筆圧を使用しません。</div>
+  <div id="mainItems" class="cols">
+    <div id="colLeft" class="col">
+    <div id="itBrush" class="item full">
+  <div id="brushEngine">
+    <div class="ctl"><div class="seg"><div id="engPlt" class="btn">PLT標準ブラシ</div><div id="engTip" class="btn">取り込みブラシ</div></div></div>
+    <div id="tipPanel" style="display:none;">
+      <div id="biList"></div>
+      <div id="biSelected" class="note" style="font-weight:bold;"></div>
+      <div id="biCompat" class="note"></div>
+      <img id="biStrokeImg" style="display:none;border:1px solid #777;max-width:100%;margin-top:3px;">
+      <div class="row"><div id="btnBrushImport" class="btn">現在のブラシを取り込む</div></div>
+      <div class="note">入力OFFで、Photoshopのブラシツールを選んでから取り込んでください。名前の変更・取り込み直しは「詳細」にあります。</div>
+      <div id="biStatus" class="note" style="white-space:pre-wrap;"></div>
+    </div>
+  </div></div>
+    <div id="itSize" class="item full"><div class="ctl num"><span class="lbl">サイズ</span><div class="slw"><sp-slider id="sl_setWidth" show-value="false"></sp-slider></div><input id="setWidth" class="val" type="text"><span class="unit">px</span></div></div>
+    <div id="itColor" class="item full"><div class="ctl"><span class="lbl">描画色</span><div id="swatch" class="sw" title="クリックで色を選ぶ" style="background-color:#000000;margin-bottom:0;"></div><input id="colHex" class="hex" type="text"></div>
+      <div id="colorBox" style="display:none;"><div class="swrow"><div id="col0" class="sw"></div><div id="col1" class="sw"></div><div id="col2" class="sw"></div><div id="col3" class="sw"></div><div id="col4" class="sw"></div><div id="col5" class="sw"></div><div id="col6" class="sw"></div><div id="col7" class="sw"></div></div><div class="ctl num"><span class="lbl"><span class="long">赤</span><span class="short">R</span></span><div class="slw"><sp-slider id="sl_colR" show-value="false"></sp-slider></div><input id="colR" class="val" type="text"><span class="unit"></span></div><div class="ctl num" style="margin-top:3px;"><span class="lbl"><span class="long">緑</span><span class="short">G</span></span><div class="slw"><sp-slider id="sl_colG" show-value="false"></sp-slider></div><input id="colG" class="val" type="text"><span class="unit"></span></div><div class="ctl num" style="margin-top:3px;"><span class="lbl"><span class="long">青</span><span class="short">B</span></span><div class="slw"><sp-slider id="sl_colB" show-value="false"></sp-slider></div><input id="colB" class="val" type="text"><span class="unit"></span></div></div></div>
+    <div id="itAA" class="item full"><div title="アンチエイリアス（確定した線に反映）">アンチエイリアス</div><div class="aa"><div class="card"><div id="aaNone"><div id="aaNoneSmp" class="smp"></div><span>なし</span><div class="aadesc">ピクセル単位の輪郭</div></div></div><div class="card"><div id="aaWeak"><div id="aaWeakSmp" class="smp"></div><span>弱</span><div class="aadesc">芯を保った最小限の滑らかさ</div></div></div><div class="card"><div id="aaMid"><div id="aaMidSmp" class="smp"></div><span>中</span><div class="aadesc">線画向けの滑らかな輪郭</div></div></div><div class="card"><div id="aaStrong"><div id="aaStrongSmp" class="smp"></div><span>強</span><div class="aadesc">高品質な滑らかな輪郭</div></div></div></div></div>
+    <div id="itPressure" class="item full"><div class="ctl"><span class="lbl"><span class="long">筆圧で太さ</span><span class="short">筆圧</span></span><div class="seg"><div id="prOn" class="btn tg">ON</div><div id="prOff" class="btn tg">OFF</div></div></div></div>
+    <div id="itCurve" class="item full"><div class="ctl"><span class="lbl"><span class="long">筆圧カーブ</span><span class="short">カーブ</span></span><div class="seg"><div id="curSoft" class="btn"><span class="long">軽い力</span><span class="short">軽</span></div><div id="curStd" class="btn">標準</div><div id="curHard" class="btn"><span class="long">強い力</span><span class="short">強</span></div></div></div><div id="whyCurve" class="why"></div></div>
+    <div id="itMin" class="item full"><div class="ctl num"><span class="lbl">最小径</span><div class="slw"><sp-slider id="sl_minWidth" show-value="false"></sp-slider></div><input id="minWidth" class="val" type="text"><span class="unit">%</span></div><div id="whyMin" class="why"></div></div>
+    <div id="itTaperIn" class="item full"><div class="ctl num"><span class="lbl"><span class="long">入りの長さ</span><span class="short">入り</span></span><div class="slw"><sp-slider id="sl_tiLen" show-value="false"></sp-slider></div><input id="tiLen" class="val" type="text"><span class="unit">px</span></div><div class="ctl num" style="margin-top:3px;"><span class="lbl"><span class="long">入りの強さ</span><span class="short">入り強</span></span><div class="slw"><sp-slider id="sl_tiStr" show-value="false"></sp-slider></div><input id="tiStr" class="val" type="text"><span class="unit">%</span></div></div>
+    <div id="itTaperOut" class="item full"><div class="ctl num"><span class="lbl"><span class="long">抜きの長さ</span><span class="short">抜き</span></span><div class="slw"><sp-slider id="sl_toLen" show-value="false"></sp-slider></div><input id="toLen" class="val" type="text"><span class="unit">px</span></div><div class="ctl num" style="margin-top:3px;"><span class="lbl"><span class="long">抜きの強さ</span><span class="short">抜き強</span></span><div class="slw"><sp-slider id="sl_toStr" show-value="false"></sp-slider></div><input id="toStr" class="val" type="text"><span class="unit">%</span></div><div id="whyTaper" class="why"></div></div>
+    <div id="itSmooth" class="item full"><div class="ctl"><span class="lbl"><span class="long">手振れ補正</span><span class="short">補正</span></span><div class="seg"><div id="smOn" class="btn tg">ON</div><div id="smOff" class="btn tg">OFF</div></div></div><div class="ctl num" style="margin-top:3px;"><span class="lbl"><span class="long">補正の強さ</span><span class="short">強さ</span></span><div class="slw"><sp-slider id="sl_smAmount" show-value="false"></sp-slider></div><input id="smAmount" class="val" type="text"><span class="unit"></span></div><div id="whyAmount" class="why"></div></div>
+    <div id="itTarget" class="item full"><div class="ctl"><span class="lbl">描画先</span><div class="seg"><div id="tgtSel" class="btn"><span title="選択レイヤーに追記"><span class="long">選択レイヤー</span><span class="short">選択</span></span></div><div id="tgtNew" class="btn"><span class="long">新規レイヤー</span><span class="short">新規</span></div></div></div><div id="whyTarget" class="why"></div></div>
+    </div><div id="colRight" class="col"></div>
+  </div>
+  </div>
+  <div id="modePath" style="display:none;">
+    <div class="grp">パス一覧</div>
+    <div class="note">未選択の場合は、未確定のパスをすべて確定します。</div>
+    <div id="targetCount" class="note" style="font-weight:bold;"></div>
+    <div id="pathList"></div>
+    <div class="row" style="margin-top:6px;"><div id="btnPathDel" class="btn">パスを削除</div><div id="btnPathReload" class="btn">PSから再読込</div></div>
+    <div class="grp">編集補助</div>
+    <div class="row"><div id="btnAnchorDel" class="btn">アンカー削除</div><div id="btnAnchorType" class="btn">滑らかにする</div></div>
+    <div><label><input id="chkPreview" type="checkbox" checked> 線画プレビューを表示</label></div>
+    <div class="note">クリック=角の点／ドラッグ=曲線の点／線の上をクリック=点を追加／アンカーをクリック=削除／始点をクリック=閉じる</div>
+    <div class="note">Ctrl+ドラッグ=移動（Ctrl+クリック=選択）／Ctrl+空白=終了／Alt+クリック=角にする／Alt+ドラッグ=ハンドル作成・片側調整／Space=Photoshopの画面移動</div>
+  </div>
+  <div id="btnOrder" class="link">項目の並び替え・表示</div>
+  </div>
+
+  <div id="pageDetail" style="display:none;">
+    <div class="grp">詳細</div>
+    
+    <div id="tipDetail" style="display:none;">
+      <div class="grp">ブラシ管理</div>
+      <img id="biTipImg" style="display:none;border:1px solid #777;">
+      <div id="biInfo" class="note" style="white-space:pre-wrap;"></div>
+      <div class="ctl" style="margin-top:6px;"><span class="lbl">名前</span><input id="biName" type="text" placeholder="次の取り込みの名前（空欄ならブラシ名）" style="flex:1 1 40px;min-width:0;"></div>
+      <div class="row"><div id="btnBrushReimport" class="btn">取り込み直す</div><div id="btnBrushDelete" class="btn">削除</div><div id="btnBrushPng" class="btn">筆先をPNG保存</div></div>
+      <div id="biManageStatus" class="note" style="white-space:pre-wrap;"></div>
+    </div>
+    <div id="advItems" class="cols">
+      <div id="itFollow" class="item full" title="大きいほど速い動きに遅れにくい"><div class="ctl num"><span class="lbl">追従性</span><div class="slw"><sp-slider id="sl_smFollow" show-value="false"></sp-slider></div><input id="smFollow" class="val" type="text"><span class="unit"></span></div><div id="whyFollow" class="why"></div></div>
+      <div id="itPressSmooth" class="item full" title="太さのばらつきを抑える（0で無効）"><div class="ctl num"><span class="lbl"><span class="long">筆圧ならし</span><span class="short">ならし</span></span><div class="slw"><sp-slider id="sl_smPress" show-value="false"></sp-slider></div><input id="smPress" class="val" type="text"><span class="unit"></span></div><div id="whyPress" class="why"></div></div>
+    </div>
+    <div id="btnReset" class="link">描画設定を初期値に戻す</div>
+  </div>
+
+  <div id="pageDiag" style="display:none;">
+    <div class="grp">接続状態</div>
+    <div id="mConn" class="status">未接続</div>
+    <div id="mVer" class="note"></div>
+    <div class="row"><div id="btnReconnect" class="btn">Helperに再接続</div><div id="btnRecover" class="btn">入力を止めて復旧</div></div>
+    <div id="mReconnect" class="note"></div>
+    <div class="grp">ペン入力位置を合わせる</div>
+    <div class="note">ペンと線の位置がずれるときに使います。①画像全体を表示し、回転を0度にする ②下のボタンを押す ③キャンバスの左上端、右下端の順にペンでタップ ④紫の円が合っていれば「確定」</div>
+    <div class="row"><div id="btnAlign" class="btn">位置合わせを始める</div><div id="btnAlignAccept" class="btn">確定</div><div id="btnAlignCancel" class="btn">中止</div></div>
+    <div id="mCal" class="note"></div>
+    <div class="grp">エラー</div>
+    <div id="mError" class="note">エラーはありません。</div>
+    <div class="grp">診断レポート</div>
+    <div class="row"><div id="btnDiagFull" class="btn">診断レポートを保存</div></div>
+    <div class="note">不具合を連絡するときに保存してください。版番号、設定、直近のエラーと処理の記録が入ります。ファイル名・ユーザー名・接続コードは入れません。</div>
+    <div class="grp">バージョン情報</div>
+    <div id="mAbout" class="note" style="white-space:pre-wrap;"></div>
+    <div id="btnRepair" class="link">接続コードを入力し直す</div>
+    <div><label><input id="chkDev" type="checkbox"> 開発者向けの表示</label></div>
+  <div id="devTools" style="display:none;">
+    <div class="lines"><div id="uiConn"></div><div id="uiDoc"></div><div id="uiCal"></div><div id="uiMode"></div><div id="uiTarget"></div><div id="uiSync"></div><div id="uiState"></div></div>
+    <div id="uiRoute" class="note"></div>
+    <div><label><input id="chkFrames" type="checkbox"> 検出枠を表示（橙=キャンバス／紫=ドキュメント。入力ON中）</label></div>
+    <div id="uiTool" class="note"></div>
+    <div class="row"><div id="btnPixelExport" class="btn">ピクセル比較データを保存</div></div>
+    <div class="note">取り込みブラシと元のPhotoshopブラシを、一時ドキュメントに同じ条件で描き、画素をZIPに保存します。入力OFFで、Photoshop側は取り込んだブラシとブラシツールを選んでください。</div>
+    <div class="grp">取り込みの詳細情報</div>
+    <div id="biDiagInfo" class="note" style="white-space:pre-wrap;"></div>
+    <div id="biCompareStatus" class="note" style="white-space:pre-wrap;"></div>
+    <div class="row"><div id="btnSizeTest" class="btn">ブラシのサイズ精度を測定</div></div>
+    <div class="note">現在のPhotoshopブラシで1〜30pxの水平線を一時的に描いて測ります（終了後に取り消します）。</div>
+    <div id="sizeResult" class="note" style="white-space:pre-wrap;"></div>
+    <div class="row"><div id="btnAaTest" class="btn">AA比較テストを描く</div></div>
+    <div class="note">新しいドキュメントに、同じ線を なし・弱・中・強 で並べて描きます（開いている絵は変更しません）。</div>
+    <div id="aaTestResult" class="note" style="white-space:pre-wrap;"></div>
+    <div id="btnClearCal" class="link">保存した校正を消去する</div>
+  <div class="warn">開発・診断ツール（通常の描画には不要です）</div>
+  <div class="row"><button id="btnSelfCheck">接続と設定の自己チェック</button></div>
+  <div id="selfCheckResult" class="note"></div>
+  <div class="row"><button id="btnPing">Ping x20 (RTT計測)</button><button id="btnDiagErr">直近のエラーだけ保存</button></div>
+  <div class="grp">状態（内部）</div>
+  <div id="state">
+    <div id="stConn">接続: disconnected</div>
+    <div id="stDoc">ドキュメント: -</div>
+    <div id="stCal">校正: 未校正</div>
+    <div id="stStroke">受信ストローク: 0</div>
+  </div>
+  <div class="grp">追記PoC（使い捨てドキュメント専用）</div>
+  <div class="row"><label><input id="safeDoc3" type="checkbox"> 使い捨てドキュメントです（PoC用レイヤーが追加されます）</label></div>
+  <div class="row"><button id="btnAppendPoc">replace:false 合成テスト A/B/C</button></div>
+  <div class="row"><span>履歴方式</span><select id="optHist"><option value="B">B: suspend名＋finalName</option><option value="A">A: suspend名のみ</option><option value="C">C: B＋ストローク間300ms</option></select></div>
+  <div class="row"><button id="btnUndoPoc">同一レイヤー3本を個別に確定（Undo検証）</button></div>
+  <div id="undoResult" style="white-space:pre-wrap;margin:4px 0;"></div>
+
+  <div class="grp">ドキュメント/ビュー情報の読み取り（読み取り専用）</div>
+  <div class="row"><button id="btnProbe">ドキュメント・ビュー情報を探索してログ出力</button></div>
+
+  <div class="grp">Phase 4A 性能ベンチ（使い捨てドキュメント専用）</div>
+  <div class="warn">合成ストロークを本番と同じ経路（読込→自前合成→書込→読戻し検証）で処理し、段階別の時間を計測します。新規レイヤー「PLT_Bench_幅x高」を作ります。「使い捨てドキュメントです」（上の追記PoC欄）にチェックしてください。1000x1000 / 3000x3000 / 6000x8000 の各ドキュメントで実行し、そのつど診断レポートを保存してください。</div>
+  <div class="row"><button id="btnBench">性能ベンチ（標準）</button><button id="btnBenchHeavy">性能ベンチ（重い対角線を含む）</button><button id="btnBenchTiled">同（タイル経路＝0.6.0の実運用経路）</button><button id="btnBenchStop">中止</button></div>
+  <div id="benchResult" style="white-space:pre-wrap;margin:4px 0;font-family:monospace;font-size:11px;"></div>
+
+  <div><b>S3 実機テスト判定</b></div>
+  <div id="s3Panel" style="margin:4px 0;"></div>
+  <div class="row"><button id="btnBaseline">基準線が残っているか検査</button><button id="btnUndoRec">Undo/Redo後の履歴位置を記録</button></div>
+  <div class="grp">ログ</div>
+  <div id="log"></div>
+  <div class="row"><button id="btnClear">ログを消去</button></div>
+  </div>
+  </div>
+
+  <div id="pageSet" style="display:none;">
+    <div class="grp">表示項目の並び替え</div>
+    <div class="note">▲▼で順番を変えます。チェックを外した項目は「詳細」に移ります。入力ON/OFFと接続状態は常に上部に表示します。</div>
+    <div id="orderList">
+      <div id="ord_brush" class="orow"><span class="fix">固定</span><span class="nm">ブラシ選択</span><div id="up_brush" class="btn">▲</div><div id="dn_brush" class="btn">▼</div></div>
+      <div id="ord_size" class="orow"><span class="fix">固定</span><span class="nm">サイズ</span><div id="up_size" class="btn">▲</div><div id="dn_size" class="btn">▼</div></div>
+      <div id="ord_color" class="orow"><input id="show_color" type="checkbox"><span class="nm">描画色</span><div id="up_color" class="btn">▲</div><div id="dn_color" class="btn">▼</div></div>
+      <div id="ord_aa" class="orow"><span class="fix">固定</span><span class="nm">アンチエイリアス</span><div id="up_aa" class="btn">▲</div><div id="dn_aa" class="btn">▼</div></div>
+      <div id="ord_pressure" class="orow"><input id="show_pressure" type="checkbox"><span class="nm">筆圧で太さ</span><div id="up_pressure" class="btn">▲</div><div id="dn_pressure" class="btn">▼</div></div>
+      <div id="ord_curve" class="orow"><input id="show_curve" type="checkbox"><span class="nm">筆圧カーブ</span><div id="up_curve" class="btn">▲</div><div id="dn_curve" class="btn">▼</div></div>
+      <div id="ord_minWidth" class="orow"><input id="show_minWidth" type="checkbox"><span class="nm">最小径（PLT標準）</span><div id="up_minWidth" class="btn">▲</div><div id="dn_minWidth" class="btn">▼</div></div>
+      <div id="ord_taperIn" class="orow"><input id="show_taperIn" type="checkbox"><span class="nm">入り</span><div id="up_taperIn" class="btn">▲</div><div id="dn_taperIn" class="btn">▼</div></div>
+      <div id="ord_taperOut" class="orow"><input id="show_taperOut" type="checkbox"><span class="nm">抜き</span><div id="up_taperOut" class="btn">▲</div><div id="dn_taperOut" class="btn">▼</div></div>
+      <div id="ord_smooth" class="orow"><input id="show_smooth" type="checkbox"><span class="nm">手振れ補正</span><div id="up_smooth" class="btn">▲</div><div id="dn_smooth" class="btn">▼</div></div>
+      <div id="ord_target" class="orow"><input id="show_target" type="checkbox"><span class="nm">描画先</span><div id="up_target" class="btn">▲</div><div id="dn_target" class="btn">▼</div></div>
+      <div id="ord_follow" class="orow"><input id="show_follow" type="checkbox"><span class="nm">追従性</span><div id="up_follow" class="btn">▲</div><div id="dn_follow" class="btn">▼</div></div>
+      <div id="ord_pressSmooth" class="orow"><input id="show_pressSmooth" type="checkbox"><span class="nm">筆圧のならし</span><div id="up_pressSmooth" class="btn">▲</div><div id="dn_pressSmooth" class="btn">▼</div></div>
+    </div>
+    <div id="btnOrderReset" class="link">配置を初期に戻す</div>
+    <div class="grp">パス</div>
+    <div class="row"><div id="delOn" class="btn">確定後にパスを削除</div><div id="delOff" class="btn">確定後もパスを保持</div></div>
+    <div><label><input id="chkShowUndo" type="checkbox"> Undo/Redoボタンを表示</label></div>
+    <div class="note">線画確定のショートカット（Photoshopが前面の時だけ）</div>
+    <div class="row"><div id="sc0" class="btn">Ctrl+Alt+Enter</div><div id="sc1" class="btn">Ctrl+Shift+Enter</div><div id="sc2" class="btn">Alt+Shift+Enter</div><div id="sc3" class="btn">無効</div></div>
+    <div class="grp">テーマ色</div>
+    <div class="swrow"><div id="acc0" class="sw"></div><div id="acc1" class="sw"></div><div id="acc2" class="sw"></div><div id="acc3" class="sw"></div><div id="acc4" class="sw"></div><div id="acc5" class="sw"></div></div>
+    <div class="ctl"><span class="lbl">カスタム</span><input id="accHex" class="hex" type="text"></div>
+    <div class="grp">パス表示色</div>
+    <div class="note">変える項目の色の四角を押してから、下の色を押すか、#RRGGBBを入力します。PLTが描くパス・アンカー・ハンドルの色です。Photoshop標準のパスの色は変わりません。</div>
+    <div class="ctl crow"><span class="lbl2">パス本体</span><div id="pc_line" class="sw"></div><input id="pch_line" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">アンカー塗り</span><div id="pc_anchorFill" class="sw"></div><input id="pch_anchorFill" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">アンカー枠線</span><div id="pc_anchorStroke" class="sw"></div><input id="pch_anchorStroke" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">選択アンカー塗り</span><div id="pc_selFill" class="sw"></div><input id="pch_selFill" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">選択アンカー枠線</span><div id="pc_selStroke" class="sw"></div><input id="pch_selStroke" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">ハンドル線</span><div id="pc_handleLine" class="sw"></div><input id="pch_handleLine" class="hex" type="text"></div>
+    <div class="ctl crow"><span class="lbl2">ハンドル先端</span><div id="pc_handleTip" class="sw"></div><input id="pch_handleTip" class="hex" type="text"></div>
+    <div class="swrow"><div id="pcp0" class="sw"></div><div id="pcp1" class="sw"></div><div id="pcp2" class="sw"></div><div id="pcp3" class="sw"></div><div id="pcp4" class="sw"></div><div id="pcp5" class="sw"></div><div id="pcp6" class="sw"></div><div id="pcp7" class="sw"></div><div id="pcp8" class="sw"></div><div id="pcp9" class="sw"></div></div>
+    <div id="btnColorReset" class="link">パス表示色を初期に戻す</div>
+    <div class="grp">UIサイズ</div>
+    <div class="ctl num"><span class="lbl">サイズ</span><div class="slw"><sp-slider id="sl_uiScale" show-value="false"></sp-slider></div><input id="uiScale" class="val" type="text"><span class="unit">%</span></div>
+    <div class="grp">表示密度</div>
+    <div class="ctl"><div class="seg"><div id="denNormal" class="btn">標準</div><div id="denCompact" class="btn">詰める</div></div></div>
+  </div>
+  <div style="display:none;"><input id="chkSelected" type="checkbox"><input id="optStrategy" type="hidden" value="auto"><button id="btnDisconnect">切断</button></div>
+</div>
+<div id="nav"><div id="navDraw" class="btn" title="描画"><span class="nav-ic">✎</span><span class="nav-tx">描画</span></div><div id="navDetail" class="btn" title="詳細設定"><span class="nav-ic">≡</span><span class="nav-tx">詳細</span></div><div id="navDiag" class="btn" title="サポート"><span class="nav-ic">ⓘ</span><span class="nav-tx">サポート</span></div><div id="navSet" class="btn" title="UI設定"><span class="nav-ic">⚙</span><span class="nav-tx">設定</span></div></div>
+</div>
+  <script src="src/engine/curve.js"></script>
+  <script src="src/engine/widthProfile.js"></script>
+  <script src="src/engine/strokeGeometry.js"></script>
+  <script src="src/engine/polygonRaster.js"></script>
+  <script src="src/engine/strokeEngine.js"></script>
+  <script src="src/diagnostics.js"></script>
+  <script src="src/compositing.js"></script>
+  <script src="src/strokeCommit.js"></script>
+  <script src="src/layerTarget.js"></script>
+  <script src="src/psCommit.js"></script>
+  <script src="src/perfStats.js"></script>
+  <script src="src/bench.js"></script>
+  <script src="src/s3.js"></script>
+  <script src="src/version.js"></script>
+  <script src="src/settings.js"></script>
+  <script src="src/link.js"></script>
+  <script src="src/toolRoute.js"></script>
+  <script src="src/viewParse.js"></script>
+  <script src="src/uiModel.js"></script>
+  <script src="src/widgets.js"></script>
+  <script src="src/pathModel.js"></script>
+  <script src="src/pathPs.js"></script>
+  <script src="src/pathRaster.js"></script>
+  <script src="src/pathOutput.js"></script>
+  <script src="src/psBrush.js"></script>
+  <script src="src/pngEncoder.js"></script>
+  <script src="src/brushTip.js"></script>
+  <script src="src/stampRaster.js"></script>
+  <script src="src/brushStore.js"></script>
+  <script src="src/brushImport.js"></script>
+  <script src="src/brushUi.js"></script>
+  <script src="src/brushProbe.js"></script>
+  <script src="src/pathUi.js"></script>
+  <script src="src/aaDemo.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/phase3.js"></script>
+  <script src="src/selfcheck.js"></script>
+  <script src="src/appendPoc.js"></script>
+<script>
+  // 高さの保険: CSSの%高さが効かない環境のため、パネルの表示高さに合わせる（取得できない場合はCSSのまま）
+  (function () { const ap = document.getElementById("app"); function fit() { try { const h = window.innerHeight || document.documentElement.clientHeight; if (h > 0) ap.style.height = h + "px"; } catch (e) { /* CSSのまま */ } }
+    fit(); try { window.addEventListener("resize", fit); } catch (e) { /* */ } })();
+  </script>
+</body>
+</html>
