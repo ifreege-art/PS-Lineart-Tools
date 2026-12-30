@@ -1,8 +1,8 @@
 ﻿PS Lineart Tools Beta ライセンス（Source-Available License）
 版: 1.0（ベータ版用）
 
-権利者: ［権利者名：未確定］
-Copyright (c) 2026 ［権利者名：未確定］. All rights reserved.
+権利者: Geo Flito
+Copyright (c) 2026 Geo Flito. All rights reserved.
 
 このライセンスは独自のものです。OSI（Open Source Initiative）が承認する
 オープンソースライセンスではありません。ソースが読めることは、ここに書いていない
