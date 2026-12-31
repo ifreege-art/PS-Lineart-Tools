@@ -4,6 +4,6 @@
 導入するものは2つです。順番は Helper が先です。
 
 1. Helper        Helper\Installer\Install_Helper.bat を実行
-2. UXPプラグイン  UXP Developer Tool で読み込む
+2. UXPプラグイン  PSLineartTools_0.18.1.ccx をダブルクリック
 
 詳しい手順は INSTALL.txt にあります。

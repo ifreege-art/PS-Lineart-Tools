@@ -6,7 +6,6 @@ set "DST=%LOCALAPPDATA%\PSLineartTools"
 
 echo [1/6] Windows環境の確認
 if not exist "%SRC%Helper\App\PLTHelper.exe" goto :nozip
-if not exist "%SRC%UXP\manifest.json" goto :nozip
 if not defined LOCALAPPDATA goto :fail
 powershell -NoProfile -Command "if ([Environment]::OSVersion.Version.Build -lt 22000 -or -not [Environment]::Is64BitOperatingSystem) { exit 1 }"
 if errorlevel 1 echo   注意: Windows 11 64bit 以外は動作を確認していません。
@@ -21,8 +20,6 @@ echo [3/6] ファイルの配置  %DST%
 if not exist "%DST%\bin" mkdir "%DST%\bin"
 copy /y "%SRC%Helper\App\PLTHelper.exe" "%DST%\bin\PLTHelper.exe" >nul
 if errorlevel 1 goto :fail
-robocopy "%SRC%UXP" "%DST%\uxp-plugin" /MIR /NFL /NDL /NJH /NJS >nul
-if errorlevel 8 goto :fail
 
 echo [4/6] 自動起動の登録
 "%DST%\bin\PLTHelper.exe" --install-autostart --quiet
@@ -40,11 +37,8 @@ if errorlevel 1 goto :noport
 echo.
 echo Helper のインストールと起動が完了しました。
 echo.
-echo ---- UXPプラグインは、この作業だけでは読み込まれません ----
-echo UXP Developer Tool で次の操作をしてください。
-echo   初回・前の版から移るとき: 古いプラグインを Remove し、Add Plugin で下のファイルを指定して Load
-echo   同じ場所を登録済みのとき: Reload または Load
-echo   %DST%\uxp-plugin\manifest.json
+echo ---- UXPプラグインは、このBATではインストールされません ----
+echo Photoshopを終了してから、展開したフォルダの .ccx ファイルをダブルクリックしてください。
 echo 接続コードが未登録の場合は、タスクトレイのアイコンを右クリックして「接続コードをコピー」してください。
 echo.
 pause

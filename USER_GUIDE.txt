@@ -6,7 +6,7 @@
 1. Helper はWindowsへのログイン時に自動で起動します。起動していない場合は
    %LOCALAPPDATA%\PSLineartTools\bin\PLTHelper.exe を実行します。
 2. Photoshopを起動します。
-3. 「プラグイン」メニューから「PS Lineart Beta」を開きます（必要ならUXP Developer ToolでLoad）。
+3. 「プラグイン」メニューから「PS Lineart Beta」を開きます。
 
 画面
 ----

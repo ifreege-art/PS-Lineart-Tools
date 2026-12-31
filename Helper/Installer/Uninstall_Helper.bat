@@ -31,7 +31,7 @@ if exist "%DATA%" rmdir /s /q "%DATA%"
 echo 設定を削除しました。
 :done
 echo.
-echo アンインストールが完了しました。UXP Developer Tool でプラグインを Remove してください。
+echo アンインストールが完了しました。Creative Cloud デスクトップアプリでプラグインを削除してください。
 pause
 exit /b 0
 
